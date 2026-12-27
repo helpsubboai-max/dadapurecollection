@@ -7,6 +7,20 @@ const LANG = {
 const clean = a => (Array.isArray(a) ? a : []).slice(0, 12).map(x => String(x).slice(0, 40));
 
 module.exports = async (req, res) => {
+  // Temporary test: /api/review?test=1
+  if (req.method === 'GET' && req.query && req.query.test) {
+    const key = process.env.ANTHROPIC_API_KEY;
+    if (!key) return res.status(200).send('KEY NAHI MILI: Vercel me ANTHROPIC_API_KEY add karke Redeploy karo');
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': key.trim(), 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 16, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Say OK' }] })
+      });
+      const d = await r.json();
+      return res.status(200).send(r.ok ? 'AI CHAL RAHA HAI' : 'ERROR ' + r.status + ': ' + (d.error && d.error.message));
+    } catch (e) { return res.status(200).send('ERROR: ' + e.message); }
+  }
   if (req.method !== 'POST') return res.status(405).end();
   const b = req.body || {};
   const rating = Number(b.rating);
@@ -29,7 +43,7 @@ Sub-ratings out of 5 (fabric, colours, staff, value): ${sub.join(', ')}`;
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        'x-api-key': (process.env.ANTHROPIC_API_KEY || '').trim(),
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 1000, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: facts }] })
