@@ -6,6 +6,15 @@ const LANG = {
 };
 const clean = a => (Array.isArray(a) ? a : []).slice(0, 12).map(x => String(x).slice(0, 40));
 
+const STYLES = [
+  'very short, just one or two lines.',
+  'start with the thing liked most.',
+  'start with how the visit felt.',
+  'plain and matter-of-fact, no praise words like great or best.',
+  'relaxed, like messaging a friend.',
+  'three short sentences of different lengths.'
+];
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
   const b = req.body || {};
@@ -18,7 +27,10 @@ Shop: DADAPURE COLLECTION, Solapur (men's unstitched fabric).
 Write in ${LANG[b.lang]}. 2 to 4 short sentences, first person, casual, like a normal person typing on a phone.
 Use ONLY the facts given. Never invent purchases, prices, names, events or occasions.
 Match the star rating honestly; mention the complaints if any. No hashtags, no emojis, no marketing words.
-Vary the opening and sentence length every time. Reply with the review text only.`;
+Never write star numbers or scores in the text. Do not say the customer bought something, and add nothing that was not selected.
+Do not list every point; pick only one to three. Do not start with "Maine" or the shop name. No closing recommendation line.
+Style for this draft: ${STYLES[Math.floor(Math.random() * STYLES.length)]}
+Reply with the review text only.`;
   const facts = `Stars: ${rating}/5
 Liked: ${clean(b.picks).join(', ') || 'nothing selected'}
 Could be better: ${clean(b.issues).join(', ') || 'nothing selected'}
